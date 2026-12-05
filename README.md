@@ -12,7 +12,7 @@ simple database style schema on construction. Data integrity rules can then be a
 relationships, data field types (to include numerical ranges and allowed strings) and row predicates
 (functions that check if a given row violates a particular data condition).  The factory classes can then be used to
 construct `TicDat`/`PanDat` objects that contain tables consistent with the defined schema. By design,
-`ticdat`, allows these data objects to violate the data integrity rules while providing convenient bulk query functions
+`ticdat` allows these data objects to violate the data integrity rules while providing convenient bulk query functions
 to determine where those violations occur.
 
 `TicDat` objects (created by a `TicDatFactory`) contain tables in a dict-of-dict format. The outer dictionary maps
@@ -24,10 +24,10 @@ primary key values to data rows. The inner dictionaries are data rows indexed by
 `PanDatFactory` code can be thought of as implementing a shim library that organizes `DataFrame` objects into a
 predefined schema, and facilitates rich integrity checks based on schema defined rules.
 
-The `ticdat` example library is focused on two patterns for building optimization engines - using `TicDatFactory` in
-conjunction with `gurobipy` and using `PanDatFactory` in conjunction with `amplpy`. That said, `ticdat` can also be
-used with libraries like `pyomo`, `pulp`, `docplex` and `xpress`. It also has functionality to support the OPL and
-LINGO modeling languages, although the AMPL support is far more mature.
+The `ticdat` example library is focused on two patterns for building optimization engines - using `TicDatFactory` 
+to render tables in dict-of-dict format, and using `PanDatFactory` as a shim library to enhance `pandas`. Although
+most of the examples use `gurobipy`, `ticdat` can also be  used with libraries like `pyomo`, `pulp`, `docplex` and 
+`xpress`. 
 
 `ticdat` is also useful for machine-learning applications. In this case, one typically uses `PanDatFactory` to 
 provide ORM-like functionality on top of `pandas`, as well as to simplify the munging of time stamp data and 
