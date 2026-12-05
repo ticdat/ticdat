@@ -18,6 +18,7 @@ except:
     psycopg2 = None
 try:
     import pandas as pd
+    import numpy as np
 except:
     pd = None
 
@@ -586,6 +587,11 @@ class PostgresPanFactory(_PostgresFactory):
         to_upload = self._ordered_tables()
         for i, table in enumerate(to_upload):
             df = getattr(pan_dat, table).copy(deep=True)
+            # psycopg2 can render embedded NumPy scalars as invalid SQL such as np.float64(1.0).
+            for column in df.columns[df.dtypes == object]:
+                df[column] = pd.Series(
+                    [value.item() if isinstance(value, np.number) else value for value in df[column]],
+                    index=df.index, dtype=object)
             fields = self.tdf.primary_key_fields.get(table, ()) + self.tdf.data_fields.get(table, ())
             df.rename(columns={f: _pg_name(f) for f in fields}, inplace=True)
             if table in active_field_tables:

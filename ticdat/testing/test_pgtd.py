@@ -1093,6 +1093,30 @@ class TestPostres(unittest.TestCase):
             self.assertTrue(tdf_1._same_data(dat, dat_3))
             self.assertTrue((dat_3.t_one["a"]['Field Two'] == None) and None in dat_3.t_one)
 
+    def test_pgtd_pandas_numpy_scalar_text_column(self):
+        # Regression for decision-spot/roundoff_helper#278, directly exercising TicDat's writer.
+        if not self.can_run:
+            return
+        import numpy as np
+
+        schema = test_schema + "_numpy_scalar_text"
+        pdf = PanDatFactory(t_one=[["Field One"], ["Field Two"]])
+        pdf.set_data_type("t_one", "Field Two", number_allowed=False, strings_allowed='*')
+        pdf.set_default_value("t_one", "Field Two", "0")
+        timestamp = pd.Timestamp("2026-01-02 03:04:05")
+        dat = pdf.PanDat(t_one=pd.DataFrame({
+            "Field One": ["a", "b", "c", "d"],
+            "Field Two": [np.float64(1.0), 0, timestamp, np.float64(3.0)],
+        }, dtype=object))
+        self.assertIsInstance(dat.t_one.loc[0, "Field Two"], np.float64)
+
+        with self.engine.connect() as cn:
+            pdf.pgsql.write_schema(cn, schema, include_ancillary_info=False)
+            pdf.pgsql.write_data(dat, cn, schema)
+            actual = dict(cn.execute(saxt(
+                f"select field_one, field_two from {schema}.t_one")).fetchall())
+        self.assertEqual(actual, {"a": "1.0", "b": "0", "c": str(timestamp), "d": "3.0"})
+
     def test_pickle_w_text_columns(self):
         # this text in response to a request for blob field type support. I'd rather not support blobs
         # if I don't have to, but supporting pickle.dumps is legit
