@@ -1119,9 +1119,8 @@ class Sloc(object):
     """
     def __init__(self, s):
         """
-        In general there is no need to create this object explicitly.
-        TicDatFactory.copy_to_pandas can create them for each of your
-        data columns, or you can use the add_sloc utility function.
+        Construct explicitly as Sloc(df["column"])[...].
+        TicDatFactory.copy_to_pandas no longer attaches .sloc automatically.
         :param s: a Series object.
         :return:
         """
