@@ -43,17 +43,17 @@ def populateTd(td, p1Len, p2Len):
 
 def checkChildDfLen(df, chk1, chk2):
     assert chk1 and chk2
-    verify(len(df.dummy.sloc[:,:,3]) == chk1)
-    verify(len(df.dummy.sloc[:,3,2]) == chk2)
-    verify(len(df.dummy.sloc[:,3,1]) == 0)
-    verify(len(df.dummy.sloc[:,3,3]) == 0)
+    verify(len(ticdat.Sloc(df.dummy)[:,:,3]) == chk1)
+    verify(len(ticdat.Sloc(df.dummy)[:,3,2]) == chk2)
+    verify(len(ticdat.Sloc(df.dummy)[:,3,1]) == 0)
+    verify(len(ticdat.Sloc(df.dummy)[:,3,3]) == 0)
 
 def checkChildDfSum(df, chk1, chk2):
     assert chk1 and chk2
-    verify(df.dummy.sloc[:,:,3].sum() == chk1*2.)
-    verify(df.dummy.sloc[:,3,2].sum() == chk2*2.)
-    verify(df.dummy.sloc[:,3,1].sum() == 0)
-    verify(df.dummy.sloc[:,3,3].sum() == 0)
+    verify(ticdat.Sloc(df.dummy)[:,:,3].sum() == chk1*2.)
+    verify(ticdat.Sloc(df.dummy)[:,3,2].sum() == chk2*2.)
+    verify(ticdat.Sloc(df.dummy)[:,3,1].sum() == 0)
+    verify(ticdat.Sloc(df.dummy)[:,3,3].sum() == 0)
 
 
 def checkTupleListLen(tl, chk1, chk2):
