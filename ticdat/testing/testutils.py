@@ -1225,17 +1225,13 @@ class TestUtils(unittest.TestCase):
         # upgraded pandas 1.5.3 to 2.2.2 then issue 201 went away (i.e. the crazy string created a valid Timestamp)
         self.assertTrue(set(map(len, [tdf.find_data_type_failures(dat), tdf.find_data_row_failures(dat)])) == {0})
 
-        # checking that the future version of pandas that fails to accept these strings will just result
-        # in dateutil_adjuster falling through to calling dateutil and giving same result
-        t1 = dateutil.parser.parse('2024-01-22 18:56:32 PST')
-        with warnings.catch_warnings():
-            warnings.filterwarnings(  # fail going forward, they will just be handled by
-                "ignore",  # dateutil.parser
-                category=FutureWarning,
-                message="Parsing 'PST' as tzlocal.*"
-            )
-            t2 = pd.Timestamp('2024-01-22 18:56:32 PST')
-        self.assertTrue(t1 == t2)
+        # Issue 258: pandas 3 rejects this syntax; dateutil_adjuster must still use its fallback.
+        timestamp_text = '2024-01-22 18:56:32 PST'
+        expected = dateutil.parser.parse(timestamp_text)
+        self.assertEqual(utils.dateutil_adjuster(timestamp_text), expected)
+        # Exercise the fallback even on pandas versions that still accept the string.
+        with patch.object(pd, "Timestamp", side_effect=ValueError("Unsupported timestamp syntax")):
+            self.assertEqual(utils.dateutil_adjuster(timestamp_text), expected)
 
     def testTwentyTwo(self):
         tdf = TicDatFactory(table_with_stuffs = [["field one"], ["field two"]],
