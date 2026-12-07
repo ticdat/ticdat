@@ -417,6 +417,12 @@ def _integrity_solve(input_schema, dat):
                 data_row_failures["Error Message"].append(error_message)
                 add_error_row(data_row_failures, table, row)
 
+    # Preserve None in text report columns instead of pandas 3's inferred string NaN.
+    for report in (duplicate_rows, data_type_failures, foreign_key_failures, data_row_failures):
+        for field, values in report.items():
+            if all(value is None or isinstance(value, str) for value in values):
+                report[field] = pd.Series(values, dtype=object)
+
     return (solution_schema,
             solution_schema.PanDat(duplicate_rows=duplicate_rows, data_type_failures=data_type_failures,
                                       foreign_key_failures=foreign_key_failures, data_row_failures=data_row_failures))
