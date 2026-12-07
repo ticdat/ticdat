@@ -49,12 +49,6 @@ generate:
   - ticdat.mdb.MdbTicFactory++
 - model.md:
   - ticdat.model.Model++
-- opl.md:
-  - ticdat.opl.opl_run
-  - ticdat.opl.create_opl_text
-  - ticdat.opl.create_opl_mod_text
-  - ticdat.opl.create_opl_mod_output_text
-  - ticdat.opl.read_opl_text
 - pgtd.md:
   - ticdat.pgtd.PostgresPanFactory++
   - ticdat.pgtd.PostgresTicFactory++
@@ -142,5 +136,3 @@ pages:
   - Utilities: utils.md
 - model.py:
   - Model: model.md
-- opl.py:
-  - OPL: opl.md
