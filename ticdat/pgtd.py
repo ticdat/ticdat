@@ -20,7 +20,7 @@ try:
     import pandas as pd
     import numpy as np
 except:
-    pd = None
+    pd = np = None
 
 _can_unit_test = bool(sa)
 # SELECT * FROM pg_get_keywords()  WHERE catdesc = 'reserved'; created _the_reserved_words
