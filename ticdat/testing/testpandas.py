@@ -60,12 +60,12 @@ class TestPandas(unittest.TestCase):
         nut = ticDat.nutritionQuantities
         self.assertTrue(firesException(lambda : nut.qty.loc[:, "fatty"]))
         self.assertTrue(firesException(lambda : nut.qty.loc["chickeny", :]))
-        self.assertFalse(firesException(lambda : nut.qty.sloc[:, "fatty"]))
-        self.assertFalse(firesException(lambda : nut.qty.sloc["chickeny", :]))
-        self.assertTrue(0 == sum(nut.qty.sloc[:, "fatty"]) == sum(nut.qty.sloc["chickeny", :]))
-        self.assertTrue(sum(nut.qty.sloc[:, "fat"]) == sum(nut.qty.loc[:, "fat"]) ==
+        self.assertFalse(firesException(lambda : utils.Sloc(nut.qty)[:, "fatty"]))
+        self.assertFalse(firesException(lambda : utils.Sloc(nut.qty)["chickeny", :]))
+        self.assertTrue(0 == sum(utils.Sloc(nut.qty)[:, "fatty"]) == sum(utils.Sloc(nut.qty)["chickeny", :]))
+        self.assertTrue(sum(utils.Sloc(nut.qty)[:, "fat"]) == sum(nut.qty.loc[:, "fat"]) ==
                         sum(r["qty"] for (f,c),r in oldDat.nutritionQuantities.items() if c == "fat"))
-        self.assertTrue(sum(nut.qty.sloc["chicken",:]) == sum(nut.qty.loc["chicken",:]) ==
+        self.assertTrue(sum(utils.Sloc(nut.qty)["chicken",:]) == sum(nut.qty.loc["chicken",:]) ==
                         sum(r["qty"] for (f,c),r in oldDat.nutritionQuantities.items() if f == "chicken"))
 
         rebornTicDat = tdf.TicDat(**{t:getattr(ticDat, t) for t in tdf.all_tables})
@@ -115,9 +115,9 @@ class TestPandas(unittest.TestCase):
         self._test_generic_free_copy(oldDat, tdf, ["arcs", "nodes"])
         ticDat = tdf.copy_to_pandas(oldDat, ["arcs", "cost"])
         self.assertTrue(all(hasattr(ticDat, t) == (t in ["arcs", "cost"]) for t in tdf.all_tables))
-        self.assertTrue(len(ticDat.arcs.capacity.sloc["Boston",:]) == len(oldDat.nodes["Boston"].arcs_source) == 0)
-        self.assertTrue(len(ticDat.arcs.capacity.sloc[:,"Boston"]) == len(oldDat.nodes["Boston"].arcs_destination) == 2)
-        self.assertTrue(all(ticDat.arcs.capacity.sloc[:,"Boston"][src] == r["capacity"]
+        self.assertTrue(len(utils.Sloc(ticDat.arcs.capacity)["Boston",:]) == len(oldDat.nodes["Boston"].arcs_source) == 0)
+        self.assertTrue(len(utils.Sloc(ticDat.arcs.capacity)[:,"Boston"]) == len(oldDat.nodes["Boston"].arcs_destination) == 2)
+        self.assertTrue(all(utils.Sloc(ticDat.arcs.capacity)[:,"Boston"][src] == r["capacity"]
                             for src, r in oldDat.nodes["Boston"].arcs_destination.items()))
         ticDat = tdf.copy_to_pandas(oldDat, drop_pk_columns=True)
         rebornTicDat = tdf.TicDat(**{t:getattr(ticDat, t) for t in tdf.all_tables})
@@ -155,16 +155,16 @@ class TestPandas(unittest.TestCase):
         checkTicDat()
         self.assertTrue(ticDat.e.loc[11].values[0] == 11)
         if sys.version_info[0] == 2:
-            self.assertTrue(len(ticDat.d.dData1.sloc[1,:,:,:]) == 2)
+            self.assertTrue(len(utils.Sloc(ticDat.d.dData1)[1,:,:,:]) == 2)
         else : # very strange infrequent bug issue that I will investigate later
-            self.assertTrue(len(ticDat.d.dData1.sloc[1]) == 2)
+            self.assertTrue(len(utils.Sloc(ticDat.d.dData1)[1]) == 2)
 
         ticDat = tdf.copy_to_pandas(oldDat)
         checkTicDat()
         if sys.version_info[0] == 2:
-            self.assertTrue(len(ticDat.d.dData1.sloc[1,:,:,:]) == 2)
+            self.assertTrue(len(utils.Sloc(ticDat.d.dData1)[1,:,:,:]) == 2)
         else:
-            self.assertTrue(len(ticDat.d.dData1.sloc[1]) == 2)
+            self.assertTrue(len(utils.Sloc(ticDat.d.dData1)[1]) == 2)
         self.assertTrue(ticDat.e.loc[11].values[0] == 11)
         self.assertTrue(set(ticDat.d.columns) == {"dData%s"%s for s in range(5)[1:]})
 

@@ -1616,6 +1616,9 @@ class TicDatFactory(freezable_factory(object, "_isFrozen", {"ampl_prepend"})) :
         copies the tic_dat object into a new object populated with pandas.DataFrame objects
         performs a deep copy
 
+        As of ticdat 0.2.31, .sloc is not automatically attached to columns.
+        Use Sloc(df["column"])[...] for explicit slicing instead.
+
         :param tic_dat: a ticdat object
 
         :param table_restrictions: If truthy, a list of tables to turn into
@@ -1674,7 +1677,6 @@ class TicDatFactory(freezable_factory(object, "_isFrozen", {"ampl_prepend"})) :
                 if not reset_index:
                     df.set_index(list(pks), inplace=True,
                              drop= bool(dfs if drop_pk_columns == None else drop_pk_columns))
-                utils.Sloc.add_sloc(df)
             else :
                 df = DataFrame([[v[_] for _ in self.data_fields[tname]]
                                   for v in _sorted(getattr(tic_dat, tname))],

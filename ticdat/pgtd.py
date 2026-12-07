@@ -3,6 +3,7 @@ Read/write ticDat objects from PostGres database. Requires the sqlalchemy module
 """
 
 from collections import defaultdict
+from contextlib import nullcontext
 import math
 from ticdat.utils import freezable_factory, TicDatError, verify, stringish, FrozenDict, find_duplicates
 from ticdat.utils import create_duplicate_focused_tdf, dictish, numericish, safe_apply
@@ -17,8 +18,9 @@ except:
     psycopg2 = None
 try:
     import pandas as pd
+    import numpy as np
 except:
-    pd = None
+    pd = np = None
 
 _can_unit_test = bool(sa)
 # SELECT * FROM pg_get_keywords()  WHERE catdesc = 'reserved'; created _the_reserved_words
@@ -512,9 +514,16 @@ class PostgresPanFactory(_PostgresFactory):
         for table in set(self.tdf.all_tables).difference(missing_tables):
             fields = [(f, _pg_name(f)) for f in self.tdf.primary_key_fields.get(table, ()) +
                       self.tdf.data_fields.get(table, ())]
-            rtn[table] = pd.read_sql(sql=f"Select {', '.join([pgf for f, pgf in fields])} from {schema}.{table}" +
-                                         (f" where {active_fld} is True" if table in active_fld_tables else ""),
-                                     con=engine)
+            # temporarily restore the older string-column inference behavior
+            context = (
+                pd.option_context("future.infer_string", False)
+                if hasattr(getattr(pd.options, "future", None), "infer_string")
+                else nullcontext()
+            )
+            with context:
+                rtn[table] = pd.read_sql(sql=f"Select {', '.join([pgf for f, pgf in fields])} from {schema}.{table}" +
+                                             (f" where {active_fld} is True" if table in active_fld_tables else ""),
+                                         con=engine)
             rtn[table].rename(columns={pgf: f for f, pgf in fields}, inplace=True)
 
         rtn = self.tdf.PanDat(**rtn)
@@ -578,6 +587,11 @@ class PostgresPanFactory(_PostgresFactory):
         to_upload = self._ordered_tables()
         for i, table in enumerate(to_upload):
             df = getattr(pan_dat, table).copy(deep=True)
+            # psycopg2 can render embedded NumPy scalars as invalid SQL such as np.float64(1.0).
+            for column in df.columns[df.dtypes == object]:
+                df[column] = pd.Series(
+                    [value.item() if isinstance(value, np.number) else value for value in df[column]],
+                    index=df.index, dtype=object)
             fields = self.tdf.primary_key_fields.get(table, ()) + self.tdf.data_fields.get(table, ())
             df.rename(columns={f: _pg_name(f) for f in fields}, inplace=True)
             if table in active_field_tables:

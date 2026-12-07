@@ -417,6 +417,12 @@ def _integrity_solve(input_schema, dat):
                 data_row_failures["Error Message"].append(error_message)
                 add_error_row(data_row_failures, table, row)
 
+    # Preserve None in text report columns instead of pandas 3's inferred string NaN.
+    for report in (duplicate_rows, data_type_failures, foreign_key_failures, data_row_failures):
+        for field, values in report.items():
+            if all(value is None or isinstance(value, str) for value in values):
+                report[field] = pd.Series(values, dtype=object)
+
     return (solution_schema,
             solution_schema.PanDat(duplicate_rows=duplicate_rows, data_type_failures=data_type_failures,
                                       foreign_key_failures=foreign_key_failures, data_row_failures=data_row_failures))
@@ -1119,9 +1125,8 @@ class Sloc(object):
     """
     def __init__(self, s):
         """
-        In general there is no need to create this object explicitly.
-        TicDatFactory.copy_to_pandas can create them for each of your
-        data columns, or you can use the add_sloc utility function.
+        Construct explicitly as Sloc(df["column"])[...].
+        TicDatFactory.copy_to_pandas no longer attaches .sloc automatically.
         :param s: a Series object.
         :return:
         """
@@ -1294,7 +1299,8 @@ class Progress(object):
         class MyListener(cplexprogress.ProgressListener):
             def notify_progress(self, progress_data):
                 no_feasible_yet = {"minimize": float("inf"), "maximize": -float("inf")}
-                ub = no_feasible_yet if progress_data.current_objective is None else progress_data.current_objective
+                ub = no_feasible_yet[sense] if progress_data.current_objective is None else \
+                    progress_data.current_objective
                 lb = progress_data.best_bound
                 lb, ub = (lb, ub) if sense == "minimize" else (ub, lb)
                 keep_going = super_self.mip_progress(theme, lb, ub)
