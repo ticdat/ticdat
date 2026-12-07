@@ -52,11 +52,11 @@
               <ul>
                   <li class="toctree-l1"><a class="reference internal" href="../pandatio/">CsvPanFactory</a>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../pandatio/">JsonPanFactory</a>
+                  <li class="toctree-l1"><a class="reference internal" href="../pandatio/">CsvPanFactory</a>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../pandatio/">SqlPanFactory</a>
+                  <li class="toctree-l1"><a class="reference internal" href="../pandatio/">CsvPanFactory</a>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../pandatio/">XlsPanFactory</a>
+                  <li class="toctree-l1"><a class="reference internal" href="../pandatio/">CsvPanFactory</a>
                   </li>
               </ul>
               <p class="caption"><span class="caption-text">ticdatfactory.py</span></p>
@@ -83,7 +83,7 @@
               <ul>
                   <li class="toctree-l1"><a class="reference internal" href="../pgtd/">PostgresPanFactory</a>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../pgtd/">PostgresTicFactory</a>
+                  <li class="toctree-l1"><a class="reference internal" href="../pgtd/">PostgresPanFactory</a>
                   </li>
               </ul>
               <p class="caption"><span class="caption-text">sqlitetd.py</span></p>
@@ -98,17 +98,12 @@
               </ul>
               <p class="caption"><span class="caption-text">utils.py</span></p>
               <ul class="current">
-                  <li class="toctree-l1 current"><a class="reference internal current" href="./">Utilities</a>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">Utilities</a>
                   </li>
               </ul>
               <p class="caption"><span class="caption-text">model.py</span></p>
               <ul>
                   <li class="toctree-l1"><a class="reference internal" href="../model/">Model</a>
-                  </li>
-              </ul>
-              <p class="caption"><span class="caption-text">opl.py</span></p>
-              <ul>
-                  <li class="toctree-l1"><a class="reference internal" href="../opl/">OPL</a>
                   </li>
               </ul>
       </div>
@@ -124,8 +119,8 @@
       <div class="wy-nav-content">
         <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
   <ul class="wy-breadcrumbs">
-    <li><a href=".." class="icon icon-home" aria-label="Docs"></a> &raquo;</li>
-          <li>utils.py &raquo;</li>
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">utils.py</li>
       <li class="breadcrumb-item active">Utilities</li>
     <li class="wy-breadcrumbs-aside">
           <a href="https://github.com/ticdat/ticdat/edit/master/docs/utils.md" class="icon icon-github"> Edit on GitHub</a>
@@ -244,7 +239,7 @@ Also enables writing on-the-fly tables into log files.</p>
 
 <pre><code class="language-python">LogFile.log_table(table_name,
                   seq,
-                  formatter=&lt;function LogFile.&lt;lambda&gt; at 0x132428820&gt;,
+                  formatter=&lt;function LogFile.&lt;lambda&gt; at 0x14d27d9b0&gt;,
                   max_write=10)
 </code></pre>
 <p>Writes a table to the log file. Extremely useful functionality for
@@ -283,19 +278,30 @@ on the fly errors, warnings and diagnostics.
 :return: False if GUI indicates solve should gracefully finish, True otherwise</p>
 <h2 id="ticdat.utils.Progress.gurobi_call_back_factory">gurobi_call_back_factory</h2>
 
-<pre><code class="language-python">Progress.gurobi_call_back_factory(theme, model)
+<pre><code class="language-python">Progress.gurobi_call_back_factory(theme, model, sense='minimize')
 </code></pre>
-<p>Allow a Gurobi  model to call mip_progress. <strong>Only for minimize</strong>
+<p>Allow a Gurobi  model to call mip_progress.
 :param theme: string describing the type of MIP solve underway
 :param model: a Gurobi model (or ticdat.Model.core_model)
+:param sense: Either 'minimize' or 'maximize'
 :return: a call_back function that can be passed to Model.optimize</p>
+<h2 id="ticdat.utils.Progress.add_xpress_callback">add_xpress_callback</h2>
+
+<pre><code class="language-python">Progress.add_xpress_callback(theme, problem, sense='minimize')
+</code></pre>
+<p>Add a callback function to the xpress problem that is connected to this progress object
+:param theme: short descriptive string
+:param problem: xpress..problem() object (or ticdat.Model.core_model)
+:param sense: Either 'minimize' or 'maximize'
+:return:</p>
 <h2 id="ticdat.utils.Progress.add_cplex_listener">add_cplex_listener</h2>
 
-<pre><code class="language-python">Progress.add_cplex_listener(theme, model)
+<pre><code class="language-python">Progress.add_cplex_listener(theme, model, sense='minimize')
 </code></pre>
-<p>Allow a CPLEX model to call mip_progress. <strong>Only for minimize</strong>
+<p>Allow a CPLEX model to call mip_progress.
 :param theme: short descriptive string
 :param model: cplex.Model object (or ticdat.Model.core_model)
+:param sense: Either 'minimize' or 'maximize'
 :return:</p>
               
             </div>

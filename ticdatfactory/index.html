@@ -52,16 +52,16 @@
               <ul>
                   <li class="toctree-l1"><a class="reference internal" href="../pandatio/">CsvPanFactory</a>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../pandatio/">JsonPanFactory</a>
+                  <li class="toctree-l1"><a class="reference internal" href="../pandatio/">CsvPanFactory</a>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../pandatio/">SqlPanFactory</a>
+                  <li class="toctree-l1"><a class="reference internal" href="../pandatio/">CsvPanFactory</a>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../pandatio/">XlsPanFactory</a>
+                  <li class="toctree-l1"><a class="reference internal" href="../pandatio/">CsvPanFactory</a>
                   </li>
               </ul>
               <p class="caption"><span class="caption-text">ticdatfactory.py</span></p>
               <ul class="current">
-                  <li class="toctree-l1 current"><a class="reference internal current" href="./">TicDatFactory</a>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">TicDatFactory</a>
                   </li>
               </ul>
               <p class="caption"><span class="caption-text">csvtd.py</span></p>
@@ -83,7 +83,7 @@
               <ul>
                   <li class="toctree-l1"><a class="reference internal" href="../pgtd/">PostgresPanFactory</a>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../pgtd/">PostgresTicFactory</a>
+                  <li class="toctree-l1"><a class="reference internal" href="../pgtd/">PostgresPanFactory</a>
                   </li>
               </ul>
               <p class="caption"><span class="caption-text">sqlitetd.py</span></p>
@@ -106,11 +106,6 @@
                   <li class="toctree-l1"><a class="reference internal" href="../model/">Model</a>
                   </li>
               </ul>
-              <p class="caption"><span class="caption-text">opl.py</span></p>
-              <ul>
-                  <li class="toctree-l1"><a class="reference internal" href="../opl/">OPL</a>
-                  </li>
-              </ul>
       </div>
     </div>
     </nav>
@@ -124,8 +119,8 @@
       <div class="wy-nav-content">
         <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
   <ul class="wy-breadcrumbs">
-    <li><a href=".." class="icon icon-home" aria-label="Docs"></a> &raquo;</li>
-          <li>ticdatfactory.py &raquo;</li>
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">ticdatfactory.py</li>
       <li class="breadcrumb-item active">TicDatFactory</li>
     <li class="wy-breadcrumbs-aside">
           <a href="https://github.com/ticdat/ticdat/edit/master/docs/ticdatfactory.md" class="icon icon-github"> Edit on GitHub</a>
@@ -282,7 +277,9 @@ If no data type is specified (the default) then no errant data will be recognize
                      If omitted, all foreign keys are cleared.</p>
 <h1 id="ticdat.ticdatfactory.TicDatFactory.clone">clone</h1>
 
-<pre><code class="language-python">TicDatFactory.clone(table_restrictions=None, clone_factory=None)
+<pre><code class="language-python">TicDatFactory.clone(table_restrictions=None,
+                    clone_factory=None,
+                    convert_dat=None)
 </code></pre>
 <p>clones the TicDatFactory</p>
 <p>:param table_restrictions : if None, then argument is ignored. Otherwise, a container listing the
@@ -291,7 +288,11 @@ If no data type is specified (the default) then no errant data will be recognize
 <p>:param clone_factory : optional. Defaults to TicDatFactory. Can also be PanDatFactory. Can also be a function,
                        in which case it should behave similarly to create_from_full_schema.
                        If clone_factory=PanDatFactory, the row predicates that use predicate_kwargs_maker
-                       won't be copied over.</p>
+                       will only be copied over if a convert_dat argument is provided.</p>
+<p>:param convert_dat : optional. A function that converts the dat object before it is passed to any
+                               predicate_kwargs_maker functions. This function will be applied to the
+                               predicate_kwargs_maker references from row predicates copied over as part of this
+                               clone, and not to row predicates added subsequently.</p>
 <p>:return: a clone of the TicDatFactory. Returned object will based on clone_factory, if provided.</p>
 <p>Note - If you want to remove tables via a clone, then call like this
        tdf_new = tdf.clone(table_restrictions=set(tdf.all_tables).difference(tables_to_remove))
@@ -395,6 +396,8 @@ performs a deep copy</p>
 </code></pre>
 <p>copies the tic_dat object into a new object populated with pandas.DataFrame objects
 performs a deep copy</p>
+<p>As of ticdat 0.2.31, .sloc is not automatically attached to columns.
+Use Sloc(df["column"])[...] for explicit slicing instead.</p>
 <p>:param tic_dat: a ticdat object</p>
 <p>:param table_restrictions: If truthy, a list of tables to turn into
                            data frames. Defaults to all tables.</p>
@@ -541,7 +544,7 @@ can slow down TicDat creation.</p>
 
 <pre><code class="language-python">TicDatFactory.good_tic_dat_object(
   data_obj,
-  bad_message_handler=&lt;function TicDatFactory.&lt;lambda&gt; at 0x1369fda20&gt;,
+  bad_message_handler=&lt;function TicDatFactory.&lt;lambda&gt; at 0x168b57480&gt;,
   row_checking='strict')
 </code></pre>
 <p>determines if an object can be can be converted to a TicDat data object.</p>
@@ -556,7 +559,7 @@ can slow down TicDat creation.</p>
 <pre><code class="language-python">TicDatFactory.good_tic_dat_table(
   data_table,
   table_name,
-  bad_message_handler=&lt;function TicDatFactory.&lt;lambda&gt; at 0x1369fdc60&gt;,
+  bad_message_handler=&lt;function TicDatFactory.&lt;lambda&gt; at 0x168b57740&gt;,
   row_checking='generous')
 </code></pre>
 <p>determines if an object can be can be converted to a TicDat data table.</p>
@@ -681,6 +684,10 @@ with find_data_type_failures(). Errant data entries can be replaced with replace
 <p>:param table: a table in the schema</p>
 <p>:param field: a field in the table</p>
 <p>:param default_value: the default value to apply</p>
+<p>Note - the data fields of a schema will have the default default of zero. The primary key fields will
+have no default at all (NOT None, but rather, no default).</p>
+<p>The default value is used for replace_data_type_failures (which only performs data field replacements)
+and for TicDat initialization (which falls through to 0 if the default value is missing).</p>
 <p>:return:</p>
 <h1 id="ticdat.ticdatfactory.TicDatFactory.set_default_values">set_default_values</h1>
 
@@ -770,7 +777,7 @@ trailing all none rows.
             </div>
           </div><footer>
     <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
-        <a href="../pandatio/" class="btn btn-neutral float-left" title="XlsPanFactory"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../pandatio/" class="btn btn-neutral float-left" title="CsvPanFactory"><span class="icon icon-circle-arrow-left"></span> Previous</a>
         <a href="../csvtd/" class="btn btn-neutral float-right" title="CsvTicFactory">Next <span class="icon icon-circle-arrow-right"></span></a>
     </div>
 

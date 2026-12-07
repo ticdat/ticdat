@@ -52,11 +52,11 @@
               <ul>
                   <li class="toctree-l1"><a class="reference internal" href="../pandatio/">CsvPanFactory</a>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../pandatio/">JsonPanFactory</a>
+                  <li class="toctree-l1"><a class="reference internal" href="../pandatio/">CsvPanFactory</a>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../pandatio/">SqlPanFactory</a>
+                  <li class="toctree-l1"><a class="reference internal" href="../pandatio/">CsvPanFactory</a>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../pandatio/">XlsPanFactory</a>
+                  <li class="toctree-l1"><a class="reference internal" href="../pandatio/">CsvPanFactory</a>
                   </li>
               </ul>
               <p class="caption"><span class="caption-text">ticdatfactory.py</span></p>
@@ -83,7 +83,7 @@
               <ul>
                   <li class="toctree-l1"><a class="reference internal" href="../pgtd/">PostgresPanFactory</a>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../pgtd/">PostgresTicFactory</a>
+                  <li class="toctree-l1"><a class="reference internal" href="../pgtd/">PostgresPanFactory</a>
                   </li>
               </ul>
               <p class="caption"><span class="caption-text">sqlitetd.py</span></p>
@@ -103,12 +103,7 @@
               </ul>
               <p class="caption"><span class="caption-text">model.py</span></p>
               <ul class="current">
-                  <li class="toctree-l1 current"><a class="reference internal current" href="./">Model</a>
-                  </li>
-              </ul>
-              <p class="caption"><span class="caption-text">opl.py</span></p>
-              <ul>
-                  <li class="toctree-l1"><a class="reference internal" href="../opl/">OPL</a>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">Model</a>
                   </li>
               </ul>
       </div>
@@ -124,8 +119,8 @@
       <div class="wy-nav-content">
         <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
   <ul class="wy-breadcrumbs">
-    <li><a href=".." class="icon icon-home" aria-label="Docs"></a> &raquo;</li>
-          <li>model.py &raquo;</li>
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">model.py</li>
       <li class="breadcrumb-item active">Model</li>
     <li class="wy-breadcrumbs-aside">
           <a href="https://github.com/ticdat/ticdat/edit/master/docs/model.md" class="icon icon-github"> Edit on GitHub</a>
@@ -149,7 +144,7 @@ of the three main commercial MIP Python APIs (CPLEX, Gurobi, and XPRESS).</p>
 <p>Add a variable to the model.
 :param lb: The lower bound of the variable.
 :param ub: The upper bound of the variable.
-:param type: either 'binary' or 'continuous'
+:param type: either 'binary', 'continuous' or 'integer'
 :param name: The name of the variable. (Ignored if falsey).
 :return: The variable object associated with the model_type engine API</p>
 <h2 id="ticdat.model.Model.add_constraint">add_constraint</h2>
@@ -162,6 +157,15 @@ of the three main commercial MIP Python APIs (CPLEX, Gurobi, and XPRESS).</p>
                    over iterables.
 :param name: The name of the constraint. Ignored if falsey.
 :return: The constraint object associated with the model_type engine API</p>
+<h2 id="ticdat.model.Model.add_indicator_constraint">add_indicator_constraint</h2>
+
+<pre><code class="language-python">Model.add_indicator_constraint(binary_variable, on_or_off, constraint)
+</code></pre>
+<p>Add an indicator constraint to the model.
+:param binary_variable: The condition variable. Should be a binary variable.
+:param on_or_off:  The required condition for the condition variable. Handled as a boolean.
+:param constraint: The constraint that must be obeyed if the condition variable meets the condition.
+:return: None</p>
 <h2 id="ticdat.model.Model.set_objective">set_objective</h2>
 
 <pre><code class="language-python">Model.set_objective(expression, sense='minimize')
@@ -196,12 +200,17 @@ of the three main commercial MIP Python APIs (CPLEX, Gurobi, and XPRESS).</p>
 <p>Get the value for a variable in the solution. Only call after a successful optimize() call.
 :param var: The variable returned from a pervious call to add_var()
 :return: The value of this variable in the optimal solution.</p>
+<h2 id="ticdat.model.Model.get_mip_results">get_mip_results</h2>
+
+<pre><code class="language-python">Model.get_mip_results()
+</code></pre>
+<p>For a MIP solve, returns MIP_Results object. Don't call for a pure linear model.
+:return: A MIP_Results object, which has attributes best_bound and objective_value</p>
               
             </div>
           </div><footer>
     <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
         <a href="../utils/" class="btn btn-neutral float-left" title="Utilities"><span class="icon icon-circle-arrow-left"></span> Previous</a>
-        <a href="../opl/" class="btn btn-neutral float-right" title="OPL">Next <span class="icon icon-circle-arrow-right"></span></a>
     </div>
 
   <hr/>
@@ -230,8 +239,6 @@ of the three main commercial MIP Python APIs (CPLEX, Gurobi, and XPRESS).</p>
     
       <span><a href="../utils/" style="color: #fcfcfc">&laquo; Previous</a></span>
     
-    
-      <span><a href="../opl/" style="color: #fcfcfc">Next &raquo;</a></span>
     
   </span>
 </div>

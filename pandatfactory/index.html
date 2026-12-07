@@ -45,18 +45,18 @@
               </ul>
               <p class="caption"><span class="caption-text">pandatfactory.py</span></p>
               <ul class="current">
-                  <li class="toctree-l1 current"><a class="reference internal current" href="./">PanDatFactory</a>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">PanDatFactory</a>
                   </li>
               </ul>
               <p class="caption"><span class="caption-text">pandatio.py</span></p>
               <ul>
                   <li class="toctree-l1"><a class="reference internal" href="../pandatio/">CsvPanFactory</a>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../pandatio/">JsonPanFactory</a>
+                  <li class="toctree-l1"><a class="reference internal" href="../pandatio/">CsvPanFactory</a>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../pandatio/">SqlPanFactory</a>
+                  <li class="toctree-l1"><a class="reference internal" href="../pandatio/">CsvPanFactory</a>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../pandatio/">XlsPanFactory</a>
+                  <li class="toctree-l1"><a class="reference internal" href="../pandatio/">CsvPanFactory</a>
                   </li>
               </ul>
               <p class="caption"><span class="caption-text">ticdatfactory.py</span></p>
@@ -83,7 +83,7 @@
               <ul>
                   <li class="toctree-l1"><a class="reference internal" href="../pgtd/">PostgresPanFactory</a>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../pgtd/">PostgresTicFactory</a>
+                  <li class="toctree-l1"><a class="reference internal" href="../pgtd/">PostgresPanFactory</a>
                   </li>
               </ul>
               <p class="caption"><span class="caption-text">sqlitetd.py</span></p>
@@ -106,11 +106,6 @@
                   <li class="toctree-l1"><a class="reference internal" href="../model/">Model</a>
                   </li>
               </ul>
-              <p class="caption"><span class="caption-text">opl.py</span></p>
-              <ul>
-                  <li class="toctree-l1"><a class="reference internal" href="../opl/">OPL</a>
-                  </li>
-              </ul>
       </div>
     </div>
     </nav>
@@ -124,8 +119,8 @@
       <div class="wy-nav-content">
         <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
   <ul class="wy-breadcrumbs">
-    <li><a href=".." class="icon icon-home" aria-label="Docs"></a> &raquo;</li>
-          <li>pandatfactory.py &raquo;</li>
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">pandatfactory.py</li>
       <li class="breadcrumb-item active">PanDatFactory</li>
     <li class="wy-breadcrumbs-aside">
           <a href="https://github.com/ticdat/ticdat/edit/master/docs/pandatfactory.md" class="icon icon-github"> Edit on GitHub</a>
@@ -268,7 +263,9 @@ If no data type is specified (the default) then no errant data will be recognize
                      If omitted, all foreign keys are cleared.</p>
 <h1 id="ticdat.pandatfactory.PanDatFactory.clone">clone</h1>
 
-<pre><code class="language-python">PanDatFactory.clone(table_restrictions=None, clone_factory=None)
+<pre><code class="language-python">PanDatFactory.clone(table_restrictions=None,
+                    clone_factory=None,
+                    convert_dat=None)
 </code></pre>
 <p>clones the PanDatFactory</p>
 <p>:param table_restrictions : if None, then argument is ignored. Otherwise, a container listing the
@@ -277,7 +274,11 @@ If no data type is specified (the default) then no errant data will be recognize
 <p>:param clone_factory : optional. Defaults to PanDatFactory. Can also be TicDatFactory.  Can also be a function,
                        in which case it should behave similarly to create_from_full_schema.
                        If clone_factory=TicDatFactory, the row predicates that use predicate_kwargs_maker
-                       won't be copied over.</p>
+                       will only be copied over if a convert_dat argument is provided.</p>
+<p>:param convert_dat : optional. A function that converts the dat object before it is passed to any
+                               predicate_kwargs_maker functions. This function will be applied to the
+                               predicate_kwargs_maker references from row predicates copied over as part of this
+                               clone, and not to row predicates added subsequently.</p>
 <p>:return: a clone of the PanDatFactory. Returned object will be based on clone_factory, if provided.</p>
 <p>Note - If you want to remove tables via a clone, then call like this
        pdf_new = pdf.clone(table_restrictions=set(pdf.all_tables).difference(tables_to_remove))
@@ -499,13 +500,12 @@ and the latter will be a string describing the failure.</p>
          are based on the prior call to add_data_row_predicate).</p>
 <h1 id="ticdat.pandatfactory.PanDatFactory.good_pan_dat_object">good_pan_dat_object</h1>
 
-<pre><code class="language-python">PanDatFactory.good_pan_dat_object(
-  data_obj,
-  bad_message_handler=&lt;function PanDatFactory.&lt;lambda&gt; at 0x1343a0550&gt;)
+<pre><code class="language-python">PanDatFactory.good_pan_dat_object(data_obj, bad_message_handler=None)
 </code></pre>
 <p>determines if an object is a valid PanDat object for this schema</p>
 <p>:param data_obj: the object to verify</p>
-<p>:param bad_message_handler: a call back function to receive description of any failure message</p>
+<p>:param bad_message_handler: a call back function to receive description of any failure message
+                            or None if you want fast fail with no diagnostics</p>
 <p>:return: True if the dataObj can be recognized as a PanDat data object. False otherwise.</p>
 <h1 id="ticdat.pandatfactory.PanDatFactory.remove_foreign_key_failures">remove_foreign_key_failures</h1>
 
